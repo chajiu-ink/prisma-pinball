@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#060814" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>PRISMA · 折光弹球局</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2338f2ff'/%3E%3Cstop offset='0.5' stop-color='%23d946ef'/%3E%3Cstop offset='1' stop-color='%23ffb830'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%23060814'/%3E%3Cpolygon points='32,10 54,48 10,48' fill='none' stroke='url(%23g)' stroke-width='4' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='34' r='6' fill='%23ffb830'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+    <div class="ambient-orb orb-3"></div>
+  </div>
+
+  <div id="app" class="app-shell">
+    <!-- ==================== LEFT TELEMETRY PANEL (PC) ==================== -->
+    <aside class="side-panel left-panel" aria-label="战局数据">
+      <div class="brand-lockup">
+        <div class="brand-prism" aria-hidden="true">
+          <svg viewBox="0 0 40 40" width="32" height="32">
+            <defs>
+              <linearGradient id="prismGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#38f2ff" />
+                <stop offset="50%" stop-color="#d946ef" />
+                <stop offset="100%" stop-color="#ffb830" />
+              </linearGradient>
+            </defs>
+            <polygon points="20,4 36,33 4,33" fill="rgba(56,242,255,0.08)" stroke="url(#prismGrad)" stroke-width="2.4" stroke-linejoin="round" />
+            <circle cx="20" cy="23" r="4" fill="#ffb830" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">PRISMA</div>
+          <div class="brand-sub">折光弹球局</div>
+        </div>
+      </div>
+
+      <section class="glass-card stage-card">
+        <div class="card-kicker">当前星域 STAGE</div>
+        <div class="stage-header">
+          <span id="pc-stage-num" class="stage-num">01</span>
+          <span id="pc-stage-name" class="stage-name">晶格序曲</span>
+        </div>
+        <div class="core-tracker">
+          <div class="tracker-label">
+            <span>曜金核心</span>
+            <span id="pc-cores-text" class="accent-gold">0 / 0</span>
+          </div>
+          <div class="progress-track">
+            <div id="pc-cores-bar" class="progress-fill gold-fill" style="width: 100%"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="glass-card score-card">
+        <div class="card-kicker">能量得分 SCORE</div>
+        <div id="pc-score" class="big-score">0</div>
+        <div class="score-meta">
+          <div class="meta-pill">
+            <span class="meta-label">倍率</span>
+            <span id="pc-mult" class="meta-val accent-cyan">x1.0</span>
+          </div>
+          <div class="meta-pill">
+            <span class="meta-label">连击</span>
+            <span id="pc-combo" class="meta-val accent-magenta">0</span>
+          </div>
+        </div>
+        <div class="best-row">
+          <span>历史最高</span>
+          <span id="pc-best">0</span>
+        </div>
+      </section>
+
+      <section class="glass-card fever-card">
+        <div class="tracker-label">
+          <span class="card-kicker">狂热共振 OVERDRIVE</span>
+          <span id="pc-fever-pct" class="accent-magenta">0%</span>
+        </div>
+        <div class="progress-track fever-track">
+          <div id="pc-fever-bar" class="progress-fill fever-fill" style="width: 0%"></div>
+        </div>
+        <div id="pc-fever-hint" class="fever-hint">积满触发 2x 彩虹超频时刻</div>
+      </section>
+
+      <section class="glass-card controls-card">
+        <div class="card-kicker">操控指南 CONTROLS</div>
+        <ul class="control-list">
+          <li><kbd>鼠标移动</kbd> <span>激光折射瞄准</span></li>
+          <li><kbd>左键 / Space</kbd> <span>发射弹球 / 脉冲弹射</span></li>
+          <li><kbd>A / D</kbd> <span>移动底部捕获槽</span></li>
+          <li><kbd>R</kbd> <span>重新开始</span> · <kbd>M</kbd> <span>静音</span></li>
+        </ul>
+      </section>
+    </aside>
+
+    <!-- ==================== CENTER STAGE ==================== -->
+    <main class="stage-column">
+      <!-- Mobile Top HUD -->
+      <header class="mobile-hud" aria-label="顶部状态栏">
+        <div class="m-hud-left">
+          <div class="m-stage-badge">
+            <span id="m-stage-num">S1</span>
+            <span id="m-stage-name" class="m-stage-title">晶格序曲</span>
+          </div>
+          <div class="m-cores-pill" title="剩余曜金核心">
+            <span class="dot-gold"></span>
+            <span id="m-cores-text">0</span>
+          </div>
+        </div>
+
+        <div class="m-hud-center">
+          <div id="m-score" class="m-score">0</div>
+          <div id="m-mult" class="m-mult">x1.0</div>
+        </div>
+
+        <div class="m-hud-right">
+          <div class="m-orbs-pill" title="剩余弹球">
+            <span class="dot-cyan"></span>
+            <span id="m-orbs-text">10</span>
+          </div>
+          <button id="m-btn-relics" class="icon-btn" type="button" aria-label="查看模组">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"></polygon>
+              <line x1="12" y1="22" x2="12" y2="15.5"></line>
+              <polyline points="22 8.5 12 15.5 2 8.5"></polyline>
+            </svg>
+            <span id="m-relic-count" class="badge-count">0</span>
+          </button>
+          <button id="m-btn-mute" class="icon-btn" type="button" aria-label="声音开关">
+            <svg class="icon-sound-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+            <svg class="icon-sound-off hidden" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <line x1="23" y1="9" x2="17" y2="15"></line>
+              <line x1="17" y1="9" x2="23" y2="15"></line>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Mobile Fever Thin Bar -->
+      <div class="mobile-fever-bar" aria-hidden="true">
+        <div id="m-fever-fill" class="progress-fill fever-fill" style="width: 0%"></div>
+      </div>
+
+      <!-- Canvas Frame -->
+      <div id="board-frame" class="board-frame">
+        <div class="frame-corner tl"></div>
+        <div class="frame-corner tr"></div>
+        <div class="frame-corner bl"></div>
+        <div class="frame-corner br"></div>
+
+        <canvas id="game-canvas" aria-label="PRISMA 折光弹球台"></canvas>
+
+        <!-- Dynamic Stage Banner Toast -->
+        <div id="stage-banner" class="stage-banner hidden" aria-live="polite">
+          <div id="banner-kicker" class="banner-kicker">STAGE 01</div>
+          <div id="banner-title" class="banner-title">晶格序曲</div>
+          <div id="banner-sub" class="banner-sub">清除所有曜金核心</div>
+        </div>
+
+        <!-- Live Fever Indicator -->
+        <div id="fever-badge" class="fever-badge hidden">⚡ OVERDRIVE 2X ⚡</div>
+
+        <!-- ==================== OVERLAY: TITLE SCREEN ==================== -->
+        <div id="overlay-title" class="overlay title-overlay">
+          <div class="title-card">
+            <div class="title-eyebrow">KINETIC ARCADE ROGUELITE</div>
+            <h1 class="hero-title">
+              <span class="hero-en">PRISMA</span>
+              <span class="hero-zh">折光弹球局</span>
+            </h1>
+            <p class="hero-desc">
+              折射光线、连锁引爆、构筑超频模组。<br />
+              瞄准释放，击碎所有<strong>曜金核心</strong>触发狂热终结！
+            </p>
+
+            <div class="legend-strip">
+              <span class="leg-item"><i class="leg-dot gold"></i>曜金核心</span>
+              <span class="leg-item"><i class="leg-dot prism"></i>分光棱镜</span>
+              <span class="leg-item"><i class="leg-dot nova"></i>超新星弹</span>
+              <span class="leg-item"><i class="leg-dot tesla"></i>特斯拉弧</span>
+            </div>
+
+            <div class="title-actions">
+              <button id="btn-start" class="btn-primary btn-glow" type="button">
+                <span>开始折光之旅</span>
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                </svg>
+              </button>
+              <button id="btn-guide" class="btn-secondary" type="button">玩法与图鉴</button>
+            </div>
+
+            <div id="title-best-wrap" class="title-best hidden">
+              历史最高分：<strong id="title-best-score">0</strong> · 最高星域：<strong id="title-best-stage">1</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== OVERLAY: RELIC DRAFT ==================== -->
+        <div id="overlay-relic" class="overlay relic-overlay hidden">
+          <div class="draft-panel">
+            <div class="draft-header">
+              <div class="draft-kicker">STAGE CLEARED · 星域净化完成</div>
+              <h2 class="draft-title">选择一项折光模组</h2>
+              <div id="draft-bonus-summary" class="draft-bonus">剩余弹球奖励 +0 分</div>
+            </div>
+            <div id="relic-cards" class="relic-cards" role="list"></div>
+          </div>
+        </div>
+
+        <!-- ==================== OVERLAY: GAME OVER ==================== -->
+        <div id="overlay-gameover" class="overlay gameover-overlay hidden">
+          <div class="result-card">
+            <div class="result-kicker">SIGNAL LOST · 能量耗尽</div>
+            <h2 class="result-title">本局折光战报</h2>
+
+            <div class="result-score-box">
+              <div class="result-score-label">最终得分</div>
+              <div id="go-score" class="result-score-val">0</div>
+              <div id="go-new-record" class="new-record-pill hidden">✨ NEW RECORD 新纪录 ✨</div>
+            </div>
+
+            <div class="result-stats-grid">
+              <div class="r-stat">
+                <span class="r-stat-label">抵达星域</span>
+                <strong id="go-stage">Stage 1</strong>
+              </div>
+              <div class="r-stat">
+                <span class="r-stat-label">最高连击</span>
+                <strong id="go-max-combo">0</strong>
+              </div>
+              <div class="r-stat">
+                <span class="r-stat-label">击碎节点</span>
+                <strong id="go-pegs">0</strong>
+              </div>
+              <div class="r-stat">
+                <span class="r-stat-label">构筑模组</span>
+                <strong id="go-relics">0</strong>
+              </div>
+            </div>
+
+            <div id="go-relic-strip" class="go-relic-strip"></div>
+
+            <div class="result-actions">
+              <button id="btn-retry" class="btn-primary btn-glow" type="button">再来一局</button>
+              <button id="btn-home" class="btn-secondary" type="button">返回主页</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== OVERLAY: GUIDE / CODEX MODAL ==================== -->
+        <div id="overlay-guide" class="overlay guide-overlay hidden">
+          <div class="modal-card">
+            <div class="modal-head">
+              <h3>玩法与星域节点图鉴</h3>
+              <button id="btn-close-guide" class="icon-btn" type="button" aria-label="关闭">✕</button>
+            </div>
+            <div class="modal-body">
+              <div class="guide-section">
+                <h4>核心规则</h4>
+                <p>发射光能弹球击碎场上所有 <strong>曜金核心</strong> 即可过关！每过一关可从 3 张全息模组卡中选 1 张叠加超强连锁效果，冲击无尽高分。</p>
+                <p>弹球下落时，移动底部绿色<strong>能量捕获槽</strong>接住弹球可<strong>免费返还 +1 弹球</strong>！点击<strong>脉冲弹射</strong>（或空格键）可将附近弹球再次轰飞回高空！</p>
+              </div>
+              <div class="guide-section">
+                <h4>节点类型</h4>
+                <div class="codex-grid">
+                  <div class="codex-item"><span class="leg-dot cyan"></span><div><strong>青晶节点</strong><small>基础计分与狂热充能</small></div></div>
+                  <div class="codex-item"><span class="leg-dot gold"></span><div><strong>曜金核心</strong><small>通关目标，全部击碎获胜</small></div></div>
+                  <div class="codex-item"><span class="leg-dot prism"></span><div><strong>分光棱镜</strong><small>将弹球折射分裂成双球</small></div></div>
+                  <div class="codex-item"><span class="leg-dot nova"></span><div><strong>超新星炸弹</strong><small>引爆周围大范围节点</small></div></div>
+                  <div class="codex-item"><span class="leg-dot tesla"></span><div><strong>特斯拉线圈</strong><small>释放连锁电弧击穿临近目标</small></div></div>
+                  <div class="codex-item"><span class="leg-dot gravity"></span><div><strong>引力奇点</strong><small>弯曲轨迹实现弧线绕射</small></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== OVERLAY: MOBILE RELIC DRAWER ==================== -->
+        <div id="overlay-relic-drawer" class="overlay guide-overlay hidden">
+          <div class="modal-card">
+            <div class="modal-head">
+              <h3>已装配折光模组</h3>
+              <button id="btn-close-drawer" class="icon-btn" type="button" aria-label="关闭">✕</button>
+            </div>
+            <div id="drawer-relic-list" class="modal-body relic-drawer-list">
+              <div class="empty-relics">尚未装配模组，通关当前星域即可三选一！</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mobile Bottom Ergonomic Controls -->
+      <footer class="mobile-controls" aria-label="底部操作栏">
+        <div class="m-hint-wrap">
+          <span id="m-action-hint" class="m-action-hint">在屏幕滑动瞄准 · 松手发射</span>
+        </div>
+        <div class="m-action-row">
+          <button id="m-btn-pulse" class="btn-pulse" type="button">
+            <span class="pulse-ring"></span>
+            <span id="m-pulse-label">⚡ 脉冲弹射</span>
+          </button>
+          <button id="m-btn-restart" class="btn-mini-ghost" type="button" title="重新开始">重开</button>
+        </div>
+      </footer>
+    </main>
+
+    <!-- ==================== RIGHT ARSENAL PANEL (PC) ==================== -->
+    <aside class="side-panel right-panel" aria-label="弹球与模组">
+      <section class="glass-card orbs-card">
+        <div class="tracker-label">
+          <span class="card-kicker">弹球储备 ORBS</span>
+          <span id="pc-orbs-count" class="accent-cyan orbs-big">10</span>
+        </div>
+        <div id="pc-orbs-dots" class="orbs-dots" aria-hidden="true"></div>
+        <div class="pulse-meter-wrap">
+          <div class="tracker-label">
+            <span class="meta-label">底槽脉冲 PULSE</span>
+            <span id="pc-pulse-status" class="accent-green">READY</span>
+          </div>
+          <div class="progress-track">
+            <div id="pc-pulse-bar" class="progress-fill green-fill" style="width: 100%"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="glass-card relics-card">
+        <div class="tracker-label">
+          <span class="card-kicker">折光模组 RELICS</span>
+          <span id="pc-relic-count" class="accent-magenta">0</span>
+        </div>
+        <div id="pc-relic-list" class="pc-relic-list">
+          <div class="empty-relics">通关星域解锁强力构筑模组</div>
+        </div>
+      </section>
+
+      <section class="glass-card tools-card">
+        <div class="tools-row">
+          <button id="pc-btn-mute" class="tool-btn" type="button">
+            <span id="pc-mute-icon">🔊</span>
+            <span id="pc-mute-text">音效开启</span>
+          </button>
+          <button id="pc-btn-guide" class="tool-btn" type="button">
+            <span>📖</span>
+            <span>图鉴</span>
+          </button>
+        </div>
+        <button id="pc-btn-restart" class="tool-btn full-btn" type="button">
+          <span>↻</span>
+          <span>重新开始新局</span>
+        </button>
+      </section>
+    </aside>
+  </div>
+
+  <!-- Scripts (deferred, works seamlessly on both HTTP and local file://) -->
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/relics.js"></script>
+  <script defer src="js/stages.js"></script>
+  <script defer src="js/physics.js"></script>
+  <script defer src="js/renderer.js"></script>
+  <script defer src="js/game.js"></script>
+</body>
+</html>
